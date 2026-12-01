@@ -1,5 +1,11 @@
 # RealSize
 
+Free, open-source mods from PyreHaven, made for fun and released under MIT.
+
+Open source, MIT. · [PyreHaven](https://pyrehaven.xyz) · [Discord](https://discord.gg/tZ6Hx2ETA3) · [Modrinth](https://modrinth.com/mod/realsize)
+
+A PyreHaven project by FF-Tech.
+
 [Gallery](GALLERY.md) · [Configuration](CONFIGURATION.md) · [Changelog](CHANGELOG.md)
 
 RealSize gives Minecraft mobs more believable proportions, including their
