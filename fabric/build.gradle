@@ -1,0 +1,53 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.fabricmc.fabric-loom'
+}
+
+loom {
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    testImplementation "net.fabricmc:fabric-loader-junit:${fabric_loader_version}"
+}
+
+// Unit tests: config parsing, sizing math, and a check of the finished merged jar's contents.
+tasks.named('test') {
+    useJUnitPlatform()
+    failOnNoDiscoveredTests = true
+    def merged = rootProject.tasks.named('mergedJar')
+    dependsOn(merged)
+    inputs.file(merged.flatMap { it.archiveFile })
+    def testTemp = new File(layout.buildDirectory.get().asFile, 'test-temp')
+    workingDir testTemp
+    systemProperty 'java.io.tmpdir', testTemp.absolutePath
+    systemProperty 'realsize.test.jar', merged.get().archiveFile.get().asFile.absolutePath
+    systemProperty 'realsize.test.project', rootDir.absolutePath
+    systemProperty 'realsize.test.version', version
+    doFirst { testTemp.mkdirs() }
+}
+
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
+    configurations.named(variant) {
+        attributes {
+            attribute(loaderAttribute, 'fabric')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant ->
+        configurations.named(variant) {
+            attributes {
+                attribute(loaderAttribute, 'fabric')
+            }
+        }
+    }
+}

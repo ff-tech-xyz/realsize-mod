@@ -1,0 +1,57 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+// The merged jar needs both loader projects set up first.
+evaluationDependsOn(':fabric')
+evaluationDependsOn(':neoforge')
+
+// Starts a NeoForge dedicated server on any supported Minecraft version with the finished
+// merged jar in the mods folder (exactly what server owners install) and runs RealSize's
+// built-in self-test:
+//   ./gradlew :neoforge-smoke:runServer -PtestNeoForge=26.1.0.19-beta
+// The server stops by itself; check the log for "REALSIZE SELF-TEST PASSED".
+// :neoforge-smoke:runClient starts the game to the title screen with the jar installed.
+def testNeoForge = providers.gradleProperty('testNeoForge').getOrElse(neoforge_version)
+def mergedJar = rootProject.tasks.named('mergedJar')
+def gameDir = layout.buildDirectory.dir("run/${testNeoForge}").get().asFile
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version)
+}
+
+neoForge {
+    enable {
+        version = testNeoForge
+        disableRecompilation = true
+    }
+    runs {
+        server {
+            server()
+            gameDirectory = new File(gameDir, 'server')
+            programArgument '--nogui'
+            systemProperty 'realsize.selfTest', 'true'
+        }
+        client {
+            client()
+            gameDirectory = new File(gameDir, 'client')
+        }
+    }
+}
+
+['server', 'client'].each { side ->
+    tasks.named("run${side.capitalize()}") {
+        dependsOn(mergedJar)
+        def dir = new File(gameDir, side)
+        doFirst {
+            def mods = new File(dir, 'mods')
+            project.delete(mods, new File(dir, 'world'), new File(dir, 'config'))
+            mods.mkdirs()
+            project.copy { from(mergedJar.get().archiveFile); into(mods) }
+            if (side == 'server') {
+                new File(dir, 'eula.txt').text = 'eula=true\n'
+                new File(dir, 'server.properties').text = 'server-port=25597\nview-distance=3\nsimulation-distance=3\nlevel-type=minecraft\\:flat\n'
+            }
+        }
+    }
+}

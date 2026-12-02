@@ -1,0 +1,107 @@
+package xyz.pyrehaven.realsize;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import xyz.pyrehaven.realsize.sizing.SizingPolicy;
+
+/**
+ * A quick check that the finished jar really works on this loader and Minecraft version.
+ *
+ * Only runs when the game is started with -Drealsize.selfTest=true (the neoforge-smoke and
+ * fabric-smoke test runs do this). It spawns a few mobs, checks they got their RealSize size,
+ * checks the spawn-space check and /realsize reload, makes Mixin apply every RealSize hook,
+ * then prints REALSIZE SELF-TEST PASSED (or FAILED with reasons) and stops the server.
+ */
+final class SelfTest {
+    private static final Logger LOGGER = LoggerFactory.getLogger("realsize/selftest");
+
+    private SelfTest() {
+    }
+
+    static void onServerStarted(MinecraftServer server) {
+        if (!Boolean.getBoolean("realsize.selfTest")) {
+            return;
+        }
+        List<String> problems = new ArrayList<>();
+        try {
+            run(server, problems);
+        } catch (Throwable error) {
+            LOGGER.error("Self-test crashed", error);
+            problems.add("crashed: " + error);
+        }
+        if (problems.isEmpty()) {
+            LOGGER.info("REALSIZE SELF-TEST PASSED");
+        } else {
+            LOGGER.error("REALSIZE SELF-TEST FAILED: {}", String.join("; ", problems));
+        }
+        server.halt(false);
+    }
+
+    private static void run(MinecraftServer server, List<String> problems) {
+        var sizing = RealSizeMod.currentSizing();
+        if (sizing == null) {
+            problems.add("settings were not loaded when the server started");
+            return;
+        }
+        var config = sizing.config();
+        var policy = new SizingPolicy(config.floor(), config.hostileFloor(), config.cap());
+        var level = server.overworld();
+        // Keep the test chunk loaded so new mobs are fully added (and the loader's
+        // entity-load event fires) like in a normal world.
+        level.setChunkForced(0, 0, true);
+        level.getChunk(0, 0);
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, 8, 8) + 1;
+
+        for (String id : List.of("minecraft:bee", "minecraft:spider", "minecraft:chicken")) {
+            Double rule = config.entityScales().get(id);
+            if (rule == null) {
+                problems.add(id + " has no rule in the config");
+                continue;
+            }
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(id));
+            var entity = type.create(level, EntitySpawnReason.COMMAND);
+            if (!(entity instanceof LivingEntity living)) {
+                problems.add(id + " could not be created");
+                continue;
+            }
+            living.setPos(8.5, y, 8.5);
+            level.addFreshEntity(living);
+            double expected = policy.multiplier(rule, type.getCategory() == MobCategory.MONSTER, 1.0);
+            if (Math.abs(living.getScale() - expected) > 1.0E-4) {
+                problems.add(id + " scale " + living.getScale() + ", expected " + expected);
+            }
+            AABB vanilla = type.getSpawnAABB(0.5, 64, 0.5);
+            AABB checked = sizing.spawnBounds(type, vanilla);
+            if (Math.abs(checked.getYsize() - vanilla.getYsize() * expected) > 1.0E-4) {
+                problems.add(id + " spawn-space check not scaled");
+            }
+            living.discard();
+            LOGGER.info("{} -> scale {}", id, expected);
+        }
+
+        int reloaded = server.getCommands().getDispatcher().execute("realsize reload",
+                server.createCommandSourceStack());
+        if (reloaded != 1) {
+            problems.add("/realsize reload returned " + reloaded);
+        }
+
+        // Make Mixin apply every RealSize hook now, so a hook that no longer fits this
+        // Minecraft version fails here instead of later in someone's world.
+        try {
+            org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+        } catch (Throwable error) {
+            problems.add("Mixin audit: " + error);
+        }
+    }
+}
