@@ -29,13 +29,34 @@ final class SelfTest {
     private SelfTest() {
     }
 
+    private record Spawned(String id, LivingEntity living, double expected) {
+    }
+
     static void onServerStarted(MinecraftServer server) {
         if (!Boolean.getBoolean("realsize.selfTest")) {
             return;
         }
         List<String> problems = new ArrayList<>();
+        List<Spawned> spawned = new ArrayList<>();
         try {
-            run(server, problems);
+            spawn(server, problems, spawned);
+        } catch (Throwable error) {
+            LOGGER.error("Self-test crashed", error);
+            problems.add("crashed: " + error);
+        }
+        // Fabric sizes a new mob when its chunk starts ticking, which can be a few ticks
+        // after the server starts, so give it up to 10 seconds.
+        waitThenCheck(server, problems, spawned, server.getTickCount() + 200);
+    }
+
+    private static void waitThenCheck(MinecraftServer server, List<String> problems, List<Spawned> spawned, int deadline) {
+        boolean ready = spawned.stream().allMatch(s -> Math.abs(s.living().getScale() - s.expected()) <= 1.0E-4);
+        if (!ready && server.getTickCount() < deadline) {
+            server.execute(() -> waitThenCheck(server, problems, spawned, deadline));
+            return;
+        }
+        try {
+            check(server, problems, spawned);
         } catch (Throwable error) {
             LOGGER.error("Self-test crashed", error);
             problems.add("crashed: " + error);
@@ -48,7 +69,7 @@ final class SelfTest {
         server.halt(false);
     }
 
-    private static void run(MinecraftServer server, List<String> problems) throws Exception {
+    private static void spawn(MinecraftServer server, List<String> problems, List<Spawned> spawned) {
         var sizing = RealSizeMod.currentSizing();
         if (sizing == null) {
             problems.add("settings were not loaded when the server started");
@@ -78,16 +99,24 @@ final class SelfTest {
             living.setPos(8.5, y, 8.5);
             level.addFreshEntity(living);
             double expected = policy.multiplier(rule, type.getCategory() == MobCategory.MONSTER, 1.0);
-            if (Math.abs(living.getScale() - expected) > 1.0E-4) {
-                problems.add(id + " scale " + living.getScale() + ", expected " + expected);
-            }
+            spawned.add(new Spawned(id, living, expected));
+
             AABB vanilla = type.getSpawnAABB(0.5, 64, 0.5);
             AABB checked = sizing.spawnBounds(type, vanilla);
             if (Math.abs(checked.getYsize() - vanilla.getYsize() * expected) > 1.0E-4) {
                 problems.add(id + " spawn-space check not scaled");
             }
-            living.discard();
-            LOGGER.info("{} -> scale {}", id, expected);
+        }
+    }
+
+    private static void check(MinecraftServer server, List<String> problems, List<Spawned> spawned) throws Exception {
+        for (var s : spawned) {
+            if (Math.abs(s.living().getScale() - s.expected()) > 1.0E-4) {
+                problems.add(s.id() + " scale " + s.living().getScale() + ", expected " + s.expected());
+            } else {
+                LOGGER.info("{} -> scale {}", s.id(), s.expected());
+            }
+            s.living().discard();
         }
 
         int reloaded = server.getCommands().getDispatcher().execute("realsize reload",
