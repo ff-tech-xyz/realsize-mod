@@ -44,17 +44,32 @@ final class SelfTest {
             LOGGER.error("Self-test crashed", error);
             problems.add("crashed: " + error);
         }
-        // Fabric sizes a new mob when its chunk starts ticking, which can be a few ticks
-        // after the server starts, so give it up to 10 seconds.
-        waitThenCheck(server, problems, spawned, server.getTickCount() + 200);
+        // Fabric sizes a new mob once its chunk has loaded its entities, which can be a few
+        // ticks after the server starts. Wait (up to 10 seconds) from a separate thread so
+        // the server keeps running normally meanwhile.
+        Thread waiter = new Thread(() -> {
+            for (int i = 0; i < 40; i++) {
+                try {
+                    Thread.sleep(250);
+                } catch (InterruptedException ignored) {
+                    break;
+                }
+                boolean ready = server.submit(() -> spawned.stream().allMatch(SelfTest::sized)).join();
+                if (ready) {
+                    break;
+                }
+            }
+            server.execute(() -> finish(server, problems, spawned));
+        }, "RealSize self-test");
+        waiter.setDaemon(true);
+        waiter.start();
     }
 
-    private static void waitThenCheck(MinecraftServer server, List<String> problems, List<Spawned> spawned, int deadline) {
-        boolean ready = spawned.stream().allMatch(s -> Math.abs(s.living().getScale() - s.expected()) <= 1.0E-4);
-        if (!ready && server.getTickCount() < deadline) {
-            server.execute(() -> waitThenCheck(server, problems, spawned, deadline));
-            return;
-        }
+    private static boolean sized(Spawned s) {
+        return Math.abs(s.living().getScale() - s.expected()) <= 1.0E-4;
+    }
+
+    private static void finish(MinecraftServer server, List<String> problems, List<Spawned> spawned) {
         try {
             check(server, problems, spawned);
         } catch (Throwable error) {
@@ -111,7 +126,7 @@ final class SelfTest {
 
     private static void check(MinecraftServer server, List<String> problems, List<Spawned> spawned) throws Exception {
         for (var s : spawned) {
-            if (Math.abs(s.living().getScale() - s.expected()) > 1.0E-4) {
+            if (!sized(s)) {
                 problems.add(s.id() + " scale " + s.living().getScale() + ", expected " + s.expected());
             } else {
                 LOGGER.info("{} -> scale {}", s.id(), s.expected());
