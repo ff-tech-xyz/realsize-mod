@@ -44,9 +44,9 @@ You're not limited to the default proportions. The giant spider and miniature po
 
 ## Before you install
 
-The latest build is **RealSize 1.2.0**, the **v2 rebuild**, for **Minecraft 26.3**. It needs **Fabric Loader 0.19.5 or newer**, **Fabric API 0.162.0+26.3 or a later compatible release**, and **Java 25 or newer**. Older Minecraft builds remain available under Versions; the 26.3 JAR does not support earlier Minecraft releases, Forge or NeoForge.
+The latest build is **RealSize 1.3.0**. One JAR runs on **Minecraft 26.1 to 26.3** and works on both **Fabric** and **NeoForge**, with **Java 25 or newer**. On Fabric it needs **Fabric Loader 0.19.5 or newer** and **Fabric API** for your Minecraft version. On NeoForge it needs **NeoForge 26.1.0.19-beta or newer** and nothing else. Older Minecraft builds remain available under Versions.
 
-Put RealSize and the matching Fabric API JAR in the `mods` folder. Remove the old RealSize JAR before upgrading so there is only one version installed.
+Put RealSize (plus Fabric API, on Fabric) in the `mods` folder. Remove the old RealSize JAR before upgrading so there is only one version installed.
 
 Size changes affect combat, farms, pens and narrow spaces. Existing mobs aren't moved or deleted when you enlarge them. Leave enough room before changing sizes in confined areas.
 
@@ -56,7 +56,7 @@ Size changes affect combat, farms, pens and narrow spaces. Existing mobs aren't 
 
 ### Server only
 
-The server controls mob sizes. Players can join without RealSize or Fabric on their clients, unless another server mod requires them.
+The server controls mob sizes. Players can join without RealSize or a mod loader on their clients, unless another server mod requires them.
 
 Sizing works, but players keep vanilla rendering and animations. Some resized mobs can look choppy or have an odd walking rhythm. Very small mobs may disappear from view after only a few blocks, so you might need to be right beside them to see them. The distance depends on the mob and its size.
 
@@ -70,7 +70,7 @@ This gives you the full RealSize experience. The server applies sizes, while the
 
 Walking-animation rhythm adjusts to the mob's actual size as it moves: smaller mobs cycle their legs faster and larger mobs cycle them slower. This can make resized mobs look more natural without changing their movement speed. It adjusts walking rhythm, not every attack or special animation.
 
-Single-player runs both parts from the same JAR. Install RealSize and Fabric API in your Fabric client's `mods` folder.
+Single-player runs both parts from the same JAR. Install RealSize (and Fabric API, on Fabric) in your client's `mods` folder.
 
 ## Configuration
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 — One JAR for Fabric and NeoForge, Minecraft 26.1 to 26.3
+
+- The same JAR now runs on Minecraft 26.1, 26.1.1, 26.1.2, 26.2 and 26.3.
+- The same JAR also works on NeoForge (26.1.0.19-beta or newer) as well as Fabric.
+  On NeoForge nothing else is needed; on Fabric, Fabric API is still required.
+- Gameplay, config and commands are unchanged from 1.2.0. The existing
+  `config/realsize.json` keeps working.
+
 ## 1.2.0 — RealSize v2 rebuild
 
 RealSize gives familiar mobs different proportions, with real hitbox changes.

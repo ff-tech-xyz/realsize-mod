@@ -48,7 +48,7 @@ final class SelfTest {
         server.halt(false);
     }
 
-    private static void run(MinecraftServer server, List<String> problems) {
+    private static void run(MinecraftServer server, List<String> problems) throws Exception {
         var sizing = RealSizeMod.currentSizing();
         if (sizing == null) {
             problems.add("settings were not loaded when the server started");
