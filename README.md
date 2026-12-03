@@ -18,14 +18,17 @@ check pens and farms that depend on vanilla mob sizes.
 
 ## Installation
 
-For **Minecraft 26.3**, with **Java 25**, **Fabric Loader 0.19.5+** and
-**Fabric API 0.162.0+26.3 or later compatible with Minecraft 26.3**.
+One JAR works on **Minecraft 26.1 to 26.3** (26.1, 26.1.1, 26.1.2, 26.2 and
+26.3), on both **Fabric** and **NeoForge**, with **Java 25**.
 
-- **Single-player:** put RealSize and Fabric API in your Fabric installation's
-  `mods` folder, then open your world.
-- **Server:** put both JARs in the Fabric server's `mods` folder and start it.
-  **Players can join without installing RealSize or Fabric.**
-- **Optional client install:** install both JARs on your Fabric client for the
+- **Fabric:** needs Fabric Loader 0.19.5+ and Fabric API for your Minecraft version.
+- **NeoForge:** needs NeoForge 26.1.0.19-beta or newer. Nothing else.
+
+- **Single-player:** put RealSize (and Fabric API, on Fabric) in your
+  installation's `mods` folder, then open your world.
+- **Server:** put the same JAR(s) in the server's `mods` folder and start it.
+  **Players can join without installing RealSize or a mod loader.**
+- **Optional client install:** install RealSize on your client too for the
   visual improvements below. Multiplayer mob sizes come from the server.
 
 ## Client improvements

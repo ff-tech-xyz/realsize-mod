@@ -1,0 +1,50 @@
+plugins {
+    id 'net.fabricmc.fabric-loom'
+}
+
+// The merged jar needs both loader projects set up first.
+evaluationDependsOn(':fabric')
+evaluationDependsOn(':neoforge')
+
+// Starts a Fabric dedicated server on any supported Minecraft version with the finished
+// merged jar in the mods folder (exactly what server owners install) and runs RealSize's
+// built-in self-test:
+//   ./gradlew :fabric-smoke:runServer -PtestMinecraft=26.1 -PtestFabricApi=0.145.1+26.1
+// The server stops by itself; check the log for "REALSIZE SELF-TEST PASSED".
+def testMinecraft = providers.gradleProperty('testMinecraft').getOrElse(minecraft_version)
+def testFabricApi = providers.gradleProperty('testFabricApi').getOrElse(fabric_version)
+def testLoader = providers.gradleProperty('testLoader').getOrElse(fabric_loader_version)
+def gameDir = layout.buildDirectory.dir("run/${testMinecraft}").get().asFile
+def mergedJar = rootProject.tasks.named('mergedJar')
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version)
+}
+
+loom {
+    runs {
+        server {
+            runDir = project.relativePath(gameDir)
+            programArg 'nogui'
+            property 'realsize.selfTest', 'true'
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${testMinecraft}"
+    implementation "net.fabricmc:fabric-loader:${testLoader}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${testFabricApi}"
+}
+
+tasks.named('runServer') {
+    dependsOn(mergedJar)
+    doFirst {
+        def mods = new File(gameDir, 'mods')
+        project.delete(mods, new File(gameDir, 'world'), new File(gameDir, 'config'))
+        mods.mkdirs()
+        project.copy { from(mergedJar.get().archiveFile); into(mods) }
+        new File(gameDir, 'eula.txt').text = 'eula=true\n'
+        new File(gameDir, 'server.properties').text = 'server-port=25596\nview-distance=3\nsimulation-distance=3\nlevel-type=minecraft\\:flat\n'
+    }
+}

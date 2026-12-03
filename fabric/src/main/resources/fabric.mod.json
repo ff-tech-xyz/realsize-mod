@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${description}",
+  "authors": ["${mod_author}"],
+  "contact": {
+    "homepage": "https://pyrehaven.xyz",
+    "sources": "https://github.com/ff-tech-xyz/realsize-mod",
+    "issues": "https://github.com/ff-tech-xyz/realsize-mod/issues"
+  },
+  "license": "${license}",
+  "icon": "assets/realsize/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["xyz.pyrehaven.realsize.fabric.RealSizeFabric"],
+    "client": ["xyz.pyrehaven.realsize.fabric.RealSizeFabricClient"]
+  },
+  "mixins": [
+    "realsize.spawn.mixins.json",
+    {"config": "realsize.client.mixins.json", "environment": "client"}
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_min}",
+    "fabric-api": "*",
+    "minecraft": "${fabric_minecraft_range}",
+    "java": ">=${java_version}"
+  }
+}

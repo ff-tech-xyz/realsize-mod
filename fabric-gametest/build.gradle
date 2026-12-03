@@ -1,0 +1,78 @@
+plugins {
+    id 'net.fabricmc.fabric-loom'
+}
+
+// The merged jar needs both loader projects set up first.
+evaluationDependsOn(':fabric')
+evaluationDependsOn(':neoforge')
+
+// This project is only the test mod. It never compiles RealSize itself: it runs the
+// finished merged jar (the file players install) from the mods folder.
+// The tests use 26.3 game code, so they run on 26.3; older versions are covered by
+// fabric-smoke / neoforge-smoke and ./gradlew linkCheck.
+def evidenceDir = layout.buildDirectory.dir('evidence').get().asFile
+def mergedJar = rootProject.tasks.named('mergedJar')
+
+base {
+    archivesName = "${mod_id}-gametest"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = java_version as int
+}
+
+repositories {
+    mavenCentral()
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = false
+        modId = 'realsize-test'
+        enableGameTests = true
+        enableClientGameTests = true
+        eula = true
+    }
+}
+
+loom.runs.configureEach {
+    runDirectory.set(layout.buildDirectory.dir("run/${name}").get().asFile)
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    compileOnly files(mergedJar.flatMap { it.archiveFile })
+}
+
+tasks.named('compileJava') { dependsOn(mergedJar) }
+
+['runGameTest', 'runClientGameTest'].each { name ->
+    tasks.named(name) {
+        dependsOn(mergedJar, tasks.named('jar'))
+        // Load the installable jar exactly as a player would, from the mods folder.
+        def runName = name == 'runGameTest' ? 'gameTest' : 'clientGameTest'
+        def modsDir = layout.buildDirectory.dir("run/${runName}/mods").get().asFile
+        doFirst {
+            project.delete(modsDir)
+            modsDir.mkdirs()
+            project.copy { from(mergedJar.get().archiveFile); into(modsDir) }
+            evidenceDir.mkdirs()
+        }
+    }
+}
+
+tasks.named('runGameTest') {
+    systemProperty 'fabric-api.gametest.report-file',
+            new File(evidenceDir, 'gametest-results.xml').absolutePath
+}
+
+tasks.named('runClientGameTest') {
+    jvmArgs "-Xlog:class+load=info:file=${new File(evidenceDir, 'client-classes.log')}"
+    systemProperty 'fabric.client.gametest.modid', 'realsize-test'
+}
