@@ -14,33 +14,33 @@ There are no new items or controls to learn. Play normally and the sizes apply a
 
 ## In the world
 
-These screenshots were taken by OG moocow. See the Gallery tab for the full set of scenes.
+These screenshots were taken by OG moocow. See the [gallery](https://github.com/ff-tech-xyz/realsize-mod/blob/main/GALLERY.md) for the full set of scenes.
 
 ### Bees
 
 Bees use a quarter of their normal size by default.
 
-![Tiny bees in a forest clearing](https://raw.githubusercontent.com/ff-tech-xyz/realsize-mod/update/V.1.2.0/docs/images/bees.jpg)
+![Tiny bees in a forest clearing](https://raw.githubusercontent.com/ff-tech-xyz/realsize-mod/main/docs/images/bees.jpg)
 
 ### Spiders
 
 The default spider rule is `0.26`. Smaller hitboxes change which gaps they can pass through, so don't assume a vanilla spider-proof opening is still safe.
 
-![Small spiders across a sandy clearing](https://raw.githubusercontent.com/ff-tech-xyz/realsize-mod/update/V.1.2.0/docs/images/spiders.jpg)
+![Small spiders across a sandy clearing](https://raw.githubusercontent.com/ff-tech-xyz/realsize-mod/main/docs/images/spiders.jpg)
 
 ### Aquatic animals
 
 Size rules also apply underwater. Aquatic mobs keep their normal step-height behavior.
 
-![Nautiluses and fish above the seabed](https://raw.githubusercontent.com/ff-tech-xyz/realsize-mod/update/V.1.2.0/docs/images/aquatic-animals.jpg)
+![Nautiluses and fish above the seabed](https://raw.githubusercontent.com/ff-tech-xyz/realsize-mod/main/docs/images/aquatic-animals.jpg)
 
 ### Custom sizes
 
 You're not limited to the default proportions. The giant spider and miniature polar bears below use custom configurations, not the defaults. To enlarge a mob beyond the default limit, raise `cap` as well as its size rule; floors still limit shrinking.
 
-![A giant spider above a snowy forest at night — custom configuration](https://raw.githubusercontent.com/ff-tech-xyz/realsize-mod/update/V.1.2.0/docs/images/giant-spider.jpg)
+![A giant spider above a snowy forest at night — custom configuration](https://raw.githubusercontent.com/ff-tech-xyz/realsize-mod/main/docs/images/giant-spider.jpg)
 
-![Miniature polar bears on snowy terrain — custom configuration](https://raw.githubusercontent.com/ff-tech-xyz/realsize-mod/update/V.1.2.0/docs/images/miniature-polar-bears.jpg)
+![Miniature polar bears on snowy terrain — custom configuration](https://raw.githubusercontent.com/ff-tech-xyz/realsize-mod/main/docs/images/miniature-polar-bears.jpg)
 
 ## Before you install
 
@@ -50,7 +50,7 @@ Put RealSize (plus Fabric API, on Fabric) in the `mods` folder. Remove the old R
 
 Size changes affect combat, farms, pens and narrow spaces. Existing mobs aren't moved or deleted when you enlarge them. Leave enough room before changing sizes in confined areas.
 
-**Upgrading from an older RealSize version? Back up your world and config first.** Older releases saved permanent modifiers. The rebuild cleans those as affected mobs load, but it cannot clean untouched chunks without loading them. Keep RealSize installed until affected chunks have loaded and been saved before uninstalling. See the [upgrade reference](https://github.com/ff-tech-xyz/realsize-mod/blob/update/V.1.2.0/CONFIGURATION.md#upgrading-an-older-configuration).
+**Upgrading from an older RealSize version? Back up your world and config first.** Older releases saved permanent modifiers. The rebuild cleans those as affected mobs load, but it cannot clean untouched chunks without loading them. Keep RealSize installed until affected chunks have loaded and been saved before uninstalling. See the [upgrade reference](https://github.com/ff-tech-xyz/realsize-mod/blob/main/CONFIGURATION.md#upgrading-an-older-configuration).
 
 ## What each installation does
 
@@ -91,7 +91,7 @@ Run `/realsize reload` with operator permission level 2 to apply changes. Loaded
 
 The optional client fixes are local settings: `clientRenderDistanceFix` and `clientWalkTempoFix`. Both default to `true`. Set either to `false` in your client's file and run `/realsize-client reload` to disable it. Client settings can't override the server's mob sizes.
 
-Every option, default size, tag rule and migration detail is in the [configuration reference](https://github.com/ff-tech-xyz/realsize-mod/blob/update/V.1.2.0/CONFIGURATION.md).
+Every option, default size, tag rule and migration detail is in the [configuration reference](https://github.com/ff-tech-xyz/realsize-mod/blob/main/CONFIGURATION.md).
 
 [Source code](https://github.com/ff-tech-xyz/realsize-mod) · [Issues and suggestions](https://github.com/ff-tech-xyz/realsize-mod/issues) · [PyreHaven Discord](https://discord.gg/tZ6Hx2ETA3)
 
