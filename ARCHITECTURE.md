@@ -10,7 +10,7 @@ The rebuild label is v2; `mod_version` remains `1.2.0` pending a separate decisi
 
 Since 1.3.0 the code lives in `common/` (vanilla Minecraft only) and is packed
 with tiny `fabric/` and `neoforge/` start-up classes into one JAR for Minecraft
-26.1 to 26.3. `RealSizeMod` and `RealSizeClient` are no longer loader entrypoints;
+26.1 to 26.4. `RealSizeMod` and `RealSizeClient` are no longer loader entrypoints;
 the loader classes forward their events to them. See [DEVELOPMENT.md](DEVELOPMENT.md).
 Where this document says "Fabric project", "26.3" or "entrypoint", read it with
 that in mind; the sizing rules themselves did not change.

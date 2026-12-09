@@ -18,8 +18,8 @@ check pens and farms that depend on vanilla mob sizes.
 
 ## Installation
 
-One JAR works on **Minecraft 26.1 to 26.3** (26.1, 26.1.1, 26.1.2, 26.2 and
-26.3), on both **Fabric** and **NeoForge**, with **Java 25**.
+One JAR works on **Minecraft 26.1 to 26.4** (26.1, 26.1.1, 26.1.2, 26.2, 26.3
+and 26.4), on both **Fabric** and **NeoForge**, with **Java 25**.
 
 - **Fabric:** needs Fabric Loader 0.19.5+ and Fabric API for your Minecraft version.
 - **NeoForge:** needs NeoForge 26.1.0.19-beta or newer. Nothing else.
