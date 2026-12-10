@@ -30,12 +30,9 @@ public final class SpawnGameTests implements net.fabricmc.api.ModInitializer {
         forceArea(helper, target, true);
         naturalRoom(helper, target, true);
         helper.startSequence().thenWaitUntil(() -> {
-            // Game tests tick as fast as the CPU allows, but entity sections load on an I/O worker in
-            // wall-clock time. On a busy machine the 400-tick budget could run out in a second or two,
-            // before the forced chunks' entities finish loading. While they are not ready, give each
-            // tick the 50 ms a normal server tick has, so the budget means about 20 real seconds.
-            if (!naturalFixtureTicking(level, target)) java.util.concurrent.locks.LockSupport.parkNanos(50_000_000L);
-            helper.assertTrue(naturalFixtureTicking(level, target), "Natural fixture chunks must actually load and tick");
+            // Entity sections load in wall-clock time; see WallClock.
+            helper.assertTrue(WallClock.ready(() -> naturalFixtureTicking(level, target)),
+                    "Natural fixture chunks must actually load and tick");
             helper.assertTrue(level.getMaxLocalRawBrightness(target) > 8, "Natural fixture lighting must finish");
         }).thenExecute(() -> {
             try {

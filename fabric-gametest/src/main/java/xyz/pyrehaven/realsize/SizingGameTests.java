@@ -259,7 +259,9 @@ public final class SizingGameTests implements ModInitializer {
         chicken.getAttribute(Attributes.SCALE).addPermanentModifier(foreign);
         helper.assertTrue(level.addFreshEntity(chicken), "Chunk fixture must enter actual world");
         helper.startSequence().thenWaitUntil(() -> {
-            helper.assertTrue(level.areEntitiesLoaded(chunk.pack()) && level.areEntitiesActuallyLoadedAndTicking(chunk),
+            // Chunk generation and entity loading run in wall-clock time; see WallClock.
+            helper.assertTrue(WallClock.ready(() -> level.areEntitiesLoaded(chunk.pack())
+                            && level.areEntitiesActuallyLoadedAndTicking(chunk)),
                     "Chunk entities must finish loading and tracking before legacy injection");
         }).thenExecute(() -> {
             // Wait until the forced chunk is tracking, then save genuine legacy data.
@@ -275,6 +277,7 @@ public final class SizingGameTests implements ModInitializer {
             writeEvidence(helper, "chunk-legacy", saved);
             level.setChunkForced(chunk.x(), chunk.z(), false);
         }).thenWaitUntil(() -> {
+            WallClock.ready(() -> chicken.isRemoved() && level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) == null);
             helper.assertTrue(chicken.isRemoved() && chicken.getRemovalReason() == Entity.RemovalReason.UNLOADED_TO_CHUNK,
                     "Chunk manager must really unload, not discard or simulate reload");
             helper.assertTrue(level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) == null, "Actual chunk must unload");
@@ -290,6 +293,7 @@ public final class SizingGameTests implements ModInitializer {
             level.setChunkForced(chunk.x(), chunk.z(), true);
             level.getChunk(chunk.x(), chunk.z());
         }).thenWaitUntil(() -> {
+            WallClock.ready(() -> level.getEntityInAnyDimension(chicken.getUUID()) instanceof Chicken);
             var reloaded = level.getEntityInAnyDimension(chicken.getUUID());
             helper.assertTrue(reloaded instanceof Chicken && reloaded != chicken, "Disk load must create a new actual chicken");
         }).thenExecute(() -> {
