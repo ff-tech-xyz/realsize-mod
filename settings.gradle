@@ -1,5 +1,11 @@
 pluginManagement {
     repositories {
+        // Google's copy of Maven Central first: CI runners share IPs and Maven Central answers bursts
+        // with 429 Too Many Requests. Maven Central itself stays as the fallback.
+        maven {
+            name = 'MavenCentralMirror'
+            url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+        }
         gradlePluginPortal()
         mavenCentral()
         exclusiveContent {
