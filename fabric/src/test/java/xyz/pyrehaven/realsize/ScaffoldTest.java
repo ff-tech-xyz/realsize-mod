@@ -50,6 +50,7 @@ class ScaffoldTest {
             assertTrue(toml.contains("modId = \"realsize\""));
             assertTrue(toml.contains("version = \"" + version + "\""));
             assertTrue(toml.contains("versionRange = \"[26.1,26.5)\""));
+            assertTrue(toml.contains("displayTest = \"IGNORE_SERVER_VERSION\""), "Players without the mod must be able to join");
             assertTrue(toml.contains("config = \"realsize.spawn.mixins.json\""));
             assertTrue(toml.contains("config = \"realsize.client.mixins.json\""));
             assertFalse(toml.contains("${"), "Every placeholder must be filled in");
