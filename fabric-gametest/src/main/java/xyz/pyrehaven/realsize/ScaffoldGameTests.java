@@ -40,7 +40,7 @@ public final class ScaffoldGameTests {
         helper.assertTrue(loader.getEntrypoints("main", ModInitializer.class).stream()
                 .anyMatch(xyz.pyrehaven.realsize.fabric.RealSizeFabric.class::isInstance), "Loader must discover the actual RealSize entrypoint");
         helper.assertTrue(loader.getModContainer("realsize").orElseThrow().getMetadata()
-                .getVersion().getFriendlyString().equals("1.3.0"), "Loader must see the declared artifact version");
+                .getVersion().getFriendlyString().equals("1.3.1"), "Loader must see the declared artifact version");
         var bee = helper.spawn(EntityTypes.BEE, 1, 2, 1);
         helper.assertTrue(bee.getScale() == 0.25, "Actual entrypoint must apply the GameTest fixture's bee scale");
         helper.succeed();

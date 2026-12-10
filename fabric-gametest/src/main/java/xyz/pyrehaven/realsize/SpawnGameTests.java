@@ -30,13 +30,9 @@ public final class SpawnGameTests implements net.fabricmc.api.ModInitializer {
         forceArea(helper, target, true);
         naturalRoom(helper, target, true);
         helper.startSequence().thenWaitUntil(() -> {
-            for (int x = -20; x <= 20; x += 4) {
-                for (int z = -20; z <= 20; z += 4) {
-                    var chunk = net.minecraft.world.level.ChunkPos.containing(target.offset(x, 0, z));
-                    helper.assertTrue(level.areEntitiesLoaded(chunk.pack()) && level.areEntitiesActuallyLoadedAndTicking(chunk),
-                            "Natural fixture chunks must actually load and tick");
-                }
-            }
+            // Entity sections load in wall-clock time; see WallClock.
+            helper.assertTrue(WallClock.ready(() -> naturalFixtureTicking(level, target)),
+                    "Natural fixture chunks must actually load and tick");
             helper.assertTrue(level.getMaxLocalRawBrightness(target) > 8, "Natural fixture lighting must finish");
         }).thenExecute(() -> {
             try {
@@ -50,6 +46,16 @@ public final class SpawnGameTests implements net.fabricmc.api.ModInitializer {
                 forceArea(helper, target, false);
             }
         }).thenSucceed();
+    }
+
+    private static boolean naturalFixtureTicking(net.minecraft.server.level.ServerLevel level, BlockPos target) {
+        for (int x = -20; x <= 20; x += 4) {
+            for (int z = -20; z <= 20; z += 4) {
+                var chunk = net.minecraft.world.level.ChunkPos.containing(target.offset(x, 0, z));
+                if (!level.areEntitiesLoaded(chunk.pack()) || !level.areEntitiesActuallyLoadedAndTicking(chunk)) return false;
+            }
+        }
+        return true;
     }
 
     private static void naturalChecks(GameTestHelper helper, BlockPos target) throws Exception {

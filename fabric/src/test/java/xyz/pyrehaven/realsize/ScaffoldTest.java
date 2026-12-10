@@ -33,7 +33,7 @@ class ScaffoldTest {
             assertEquals("Configurable mob sizes and proportional land movement, with an optional client render-distance correction.",
                     mod.get("description").getAsString());
             assertEquals("*", mod.get("environment").getAsString());
-            assertEquals(">=26.1 <26.4-", mod.getAsJsonObject("depends").get("minecraft").getAsString());
+            assertEquals(">=26.1 <26.5-", mod.getAsJsonObject("depends").get("minecraft").getAsString());
             assertEquals(">=25", mod.getAsJsonObject("depends").get("java").getAsString());
             assertEquals(">=0.19.5", mod.getAsJsonObject("depends").get("fabricloader").getAsString());
             assertEquals("*", mod.getAsJsonObject("depends").get("fabric-api").getAsString());
@@ -49,7 +49,8 @@ class ScaffoldTest {
             String toml = new String(jar.getInputStream(neoMetadata).readAllBytes(), StandardCharsets.UTF_8);
             assertTrue(toml.contains("modId = \"realsize\""));
             assertTrue(toml.contains("version = \"" + version + "\""));
-            assertTrue(toml.contains("versionRange = \"[26.1,26.4)\""));
+            assertTrue(toml.contains("versionRange = \"[26.1,26.5)\""));
+            assertTrue(toml.contains("displayTest = \"IGNORE_SERVER_VERSION\""), "Players without the mod must be able to join");
             assertTrue(toml.contains("config = \"realsize.spawn.mixins.json\""));
             assertTrue(toml.contains("config = \"realsize.client.mixins.json\""));
             assertFalse(toml.contains("${"), "Every placeholder must be filled in");

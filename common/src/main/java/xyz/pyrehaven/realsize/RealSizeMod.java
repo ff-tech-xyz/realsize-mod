@@ -9,6 +9,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.Entity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +30,8 @@ public final class RealSizeMod {
     private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     private static Path configDir;
     private static EntitySizing sizing;
+    // Minecraft 26.4 removed Commands.getDispatcher(), so keep the one the loader gives us.
+    private static CommandDispatcher<CommandSourceStack> commandDispatcher;
 
     private RealSizeMod() {
     }
@@ -62,9 +66,16 @@ public final class RealSizeMod {
         SelfTest.onServerStarted(server);
     }
 
+    /** The command dispatcher last handed to {@link #registerCommands}, or null before that. */
+    static CommandDispatcher<CommandSourceStack> commandDispatcher() {
+        return commandDispatcher;
+    }
+
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        commandDispatcher = dispatcher;
+        // Same as Commands.LEVEL_GAMEMASTERS, which moved in 26.4; this form exists in 26.1 to 26.4.
         dispatcher.register(Commands.literal("realsize")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(Commands.literal("reload").executes(command -> reload(command.getSource()))));
     }
 

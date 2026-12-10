@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 — Unreleased
+
+- The same JAR now also runs on Minecraft 26.4 (26.1 to 26.4).
+
 ## 1.3.0 — One JAR for Fabric and NeoForge, Minecraft 26.1 to 26.3
 
 - The same JAR now runs on Minecraft 26.1, 26.1.1, 26.1.2, 26.2 and 26.3.

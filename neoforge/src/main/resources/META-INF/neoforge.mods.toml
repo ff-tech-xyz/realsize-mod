@@ -16,6 +16,8 @@ displayName = "${mod_name}"
 authors = "${mod_author}"
 displayURL = "https://pyrehaven.xyz"
 logoFile = "assets/realsize/icon.png"
+# Server-side: players without the mod can join a server that has it.
+displayTest = "IGNORE_SERVER_VERSION"
 description = """${description}"""
 
 [[dependencies.${mod_id}]]

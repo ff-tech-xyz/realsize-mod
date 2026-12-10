@@ -134,8 +134,9 @@ final class SelfTest {
             s.living().discard();
         }
 
-        int reloaded = server.getCommands().getDispatcher().execute("realsize reload",
-                server.createCommandSourceStack());
+        var dispatcher = RealSizeMod.commandDispatcher();
+        int reloaded = dispatcher == null ? -1
+                : dispatcher.execute("realsize reload", server.createCommandSourceStack());
         if (reloaded != 1) {
             problems.add("/realsize reload returned " + reloaded);
         }

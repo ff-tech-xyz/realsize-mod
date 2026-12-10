@@ -9,7 +9,7 @@ Use Java 25 and the Gradle wrapper. Dependency versions are in `gradle.propertie
 ### Project layout
 
 The mod is built once, against Minecraft 26.3, into **one JAR** that loads on
-Fabric and NeoForge, Minecraft 26.1 to 26.3 (the same setup as 3rdVive and
+Fabric and NeoForge, Minecraft 26.1 to 26.4 (the same setup as 3rdVive and
 Who Stopped The Music):
 
 - `common/`: all of RealSize's real code and mixins. It only uses vanilla
@@ -26,7 +26,7 @@ Who Stopped The Music):
 ./gradlew build --console=plain
 ./gradlew :fabric-gametest:runGameTest --console=plain
 xvfb-run -a ./gradlew :fabric-gametest:runClientGameTest --console=plain
-./gradlew linkCheck -PmcJars=<folder with 26.1.jar, 26.1.1.jar, ... 26.3.jar>
+./gradlew linkCheck -PmcJars=<folder with 26.1.jar, 26.1.1.jar, ... 26.4.jar>
 ./gradlew :fabric-smoke:runServer -PtestMinecraft=26.1 -PtestFabricApi=0.145.1+26.1
 ./gradlew :neoforge-smoke:runServer -PtestNeoForge=26.1.0.19-beta
 ```

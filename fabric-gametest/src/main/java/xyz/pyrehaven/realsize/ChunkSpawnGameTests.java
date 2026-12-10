@@ -21,9 +21,8 @@ public final class ChunkSpawnGameTests {
         SpawnGameTests.naturalRoom(helper, target, true);
         helper.startSequence().thenWaitUntil(() -> {
             var chunk = ChunkPos.containing(target);
-            // The accelerated test ticks must leave wall-clock time for entity-storage I/O.
-            if (!level.areEntitiesLoaded(chunk.pack())) java.util.concurrent.locks.LockSupport.parkNanos(1_000_000);
-            helper.assertTrue(level.areEntitiesLoaded(chunk.pack()), "Chunkgen fixture must finish entity loading");
+            // The accelerated test ticks must leave wall-clock time for entity-storage I/O; see WallClock.
+            helper.assertTrue(WallClock.ready(() -> level.areEntitiesLoaded(chunk.pack())), "Chunkgen fixture must finish entity loading");
             helper.assertTrue(level.getMaxLocalRawBrightness(target) > 8, "Chunkgen fixture lighting must finish");
         }).thenExecute(() -> {
             try {

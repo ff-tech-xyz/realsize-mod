@@ -237,7 +237,10 @@ public final class SizingGameTests implements ModInitializer {
                 new GsonBuilder().setPrettyPrinting().create().toJson(config) + "\n");
     }
 
-    @GameTest(maxTicks = 1200)
+    // realsize.json is shared by the whole batch. This test rewrites and reloads it at a time set by
+    // chunk I/O, so start it after the one-tick permission test (setupTicks 40) and finish before the
+    // tag reload test (setupTicks 1250); overlapping either let a foreign reload change their mobs.
+    @GameTest(setupTicks = 45, maxTicks = 1200)
     public void realChunkUnloadReloadMigratesAndDoesNotSerializeTransientScale(GameTestHelper helper) throws IOException {
         var level = helper.getLevel();
         var configFile = FabricLoader.getInstance().getConfigDir().resolve("realsize.json");
@@ -256,7 +259,9 @@ public final class SizingGameTests implements ModInitializer {
         chicken.getAttribute(Attributes.SCALE).addPermanentModifier(foreign);
         helper.assertTrue(level.addFreshEntity(chicken), "Chunk fixture must enter actual world");
         helper.startSequence().thenWaitUntil(() -> {
-            helper.assertTrue(level.areEntitiesLoaded(chunk.pack()) && level.areEntitiesActuallyLoadedAndTicking(chunk),
+            // Chunk generation and entity loading run in wall-clock time; see WallClock.
+            helper.assertTrue(WallClock.ready(() -> level.areEntitiesLoaded(chunk.pack())
+                            && level.areEntitiesActuallyLoadedAndTicking(chunk)),
                     "Chunk entities must finish loading and tracking before legacy injection");
         }).thenExecute(() -> {
             // Wait until the forced chunk is tracking, then save genuine legacy data.
@@ -272,6 +277,7 @@ public final class SizingGameTests implements ModInitializer {
             writeEvidence(helper, "chunk-legacy", saved);
             level.setChunkForced(chunk.x(), chunk.z(), false);
         }).thenWaitUntil(() -> {
+            WallClock.ready(() -> chicken.isRemoved() && level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) == null);
             helper.assertTrue(chicken.isRemoved() && chicken.getRemovalReason() == Entity.RemovalReason.UNLOADED_TO_CHUNK,
                     "Chunk manager must really unload, not discard or simulate reload");
             helper.assertTrue(level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) == null, "Actual chunk must unload");
@@ -287,6 +293,7 @@ public final class SizingGameTests implements ModInitializer {
             level.setChunkForced(chunk.x(), chunk.z(), true);
             level.getChunk(chunk.x(), chunk.z());
         }).thenWaitUntil(() -> {
+            WallClock.ready(() -> level.getEntityInAnyDimension(chicken.getUUID()) instanceof Chicken);
             var reloaded = level.getEntityInAnyDimension(chicken.getUUID());
             helper.assertTrue(reloaded instanceof Chicken && reloaded != chicken, "Disk load must create a new actual chicken");
         }).thenExecute(() -> {
