@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.1 — Unreleased
 
 - The same JAR now also runs on Minecraft 26.4 (26.1 to 26.4).
 
