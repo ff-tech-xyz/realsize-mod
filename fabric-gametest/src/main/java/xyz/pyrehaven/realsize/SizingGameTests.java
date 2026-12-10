@@ -237,7 +237,10 @@ public final class SizingGameTests implements ModInitializer {
                 new GsonBuilder().setPrettyPrinting().create().toJson(config) + "\n");
     }
 
-    @GameTest(maxTicks = 1200)
+    // realsize.json is shared by the whole batch. This test rewrites and reloads it at a time set by
+    // chunk I/O, so start it after the one-tick permission test (setupTicks 40) and finish before the
+    // tag reload test (setupTicks 1250); overlapping either let a foreign reload change their mobs.
+    @GameTest(setupTicks = 45, maxTicks = 1200)
     public void realChunkUnloadReloadMigratesAndDoesNotSerializeTransientScale(GameTestHelper helper) throws IOException {
         var level = helper.getLevel();
         var configFile = FabricLoader.getInstance().getConfigDir().resolve("realsize.json");
