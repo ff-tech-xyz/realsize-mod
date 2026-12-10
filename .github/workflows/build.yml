@@ -28,6 +28,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '25.0.4+7.0.LTS'
+          # Reuse downloaded dependencies between runs; Maven Central answers bursts with 429.
+          cache: gradle
+      - name: Download dependencies (retried if Maven Central rate-limits)
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew --no-daemon --console=plain classes testClasses && exit 0
+            sleep $((attempt * 30))
+          done
+          exit 1
       - name: Build the merged JAR and run unit tests
         run: |
           set -euo pipefail
