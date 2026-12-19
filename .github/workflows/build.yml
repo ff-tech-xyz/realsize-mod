@@ -44,10 +44,15 @@ jobs:
           sha256sum build/libs/realsize-*.jar > artifact.sha256
       - name: Run the in-game server tests on 26.3
         run: ./gradlew --no-daemon :fabric-gametest:runGameTest --console=plain
+      # libegl1 is the libEGL.so.1 loader that SDL's EGL path (SDL_VIDEO_FORCE_EGL) opens; the
+      # runner image ships only the Mesa EGL vendor library, so without it 26.4 has no OpenGL.
+      - name: Software graphics drivers (Minecraft 26.3's renderer needs real GLX/Vulkan, 26.4 needs EGL)
+        run: sudo apt-get update -q && sudo apt-get install -y -q libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 mesa-vulkan-drivers
       - name: Run the in-game client tests on 26.3
+        timeout-minutes: 15
         run: |
           set -euo pipefail
-          xvfb-run -a ./gradlew --no-daemon :fabric-gametest:runClientGameTest --console=plain 2>&1 | tee client.log
+          xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX" ./gradlew --no-daemon :fabric-gametest:runClientGameTest --console=plain 2>&1 | tee client.log
           test "$(grep -c 'REALSIZE CLIENT PASS:' client.log)" = 2
           sha256sum -c artifact.sha256
       - name: Self-test the JAR on Fabric and NeoForge servers
